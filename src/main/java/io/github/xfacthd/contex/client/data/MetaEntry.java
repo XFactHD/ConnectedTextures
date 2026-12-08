@@ -19,11 +19,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 public record MetaEntry(TextureType type, ConnectionPredicate predicate, OcclusionMode occlusionMode, Optional<StatePredicate> statePredicate, TextureEntry[] textures) {
+    private static final Codec<ConnectionPredicate> PREDICATE_CODEC = Registries.CONNECTION_PREDICATE.byNameCodec().dispatch(ConnectionPredicate::codec, Function.identity());
     public static final Codec<MetaEntry> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            MetadataRegistry.TYPE_CODEC.fieldOf("type").forGetter(MetaEntry::type),
-            MetadataRegistry.PREDICATE_CODEC.optionalFieldOf("predicate", SameBlockPredicate.INSTANCE).forGetter(MetaEntry::predicate),
+            Registries.TEXTURE_TYPE.byNameCodec().fieldOf("type").forGetter(MetaEntry::type),
+            PREDICATE_CODEC.optionalFieldOf("predicate", SameBlockPredicate.INSTANCE).forGetter(MetaEntry::predicate),
             OcclusionMode.CODEC.optionalFieldOf("occlusion_mode", OcclusionMode.SELF).forGetter(MetaEntry::occlusionMode),
             StatePredicate.CODEC.optionalFieldOf("state_predicate").forGetter(MetaEntry::statePredicate),
             TextureEntry.CODEC.listOf().fieldOf("textures").forGetter(MetaEntry::textureList)

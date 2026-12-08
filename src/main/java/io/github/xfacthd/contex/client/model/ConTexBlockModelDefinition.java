@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.xfacthd.contex.api.type.TextureStrategy;
 import io.github.xfacthd.contex.client.data.MetaEntry;
-import io.github.xfacthd.contex.client.data.MetadataRegistry;
+import io.github.xfacthd.contex.client.data.Registries;
 import io.github.xfacthd.contex.client.data.StatePredicate;
 import io.github.xfacthd.contex.client.strategy.CompactTextureStrategy;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 public final class ConTexBlockModelDefinition implements CustomBlockModelDefinition {
     public static final MapCodec<ConTexBlockModelDefinition> CODEC = RecordCodecBuilder.<ConTexBlockModelDefinition>mapCodec(inst -> inst.group(
             BlockStateModelDispatcher.VANILLA_CODEC.forGetter(def -> def.baseDefinition),
-            MetadataRegistry.STRATEGY_CODEC.optionalFieldOf("strategy", CompactTextureStrategy.INSTANCE).forGetter(def -> def.strategy),
+            Registries.TEXTURE_STRATEGY.byNameCodec().optionalFieldOf("strategy", CompactTextureStrategy.INSTANCE).forGetter(def -> def.strategy),
             MetaEntry.CODEC.listOf().fieldOf("contex_meta").forGetter(def -> def.metadata)
     ).apply(inst, ConTexBlockModelDefinition::new)).validate(ConTexBlockModelDefinition::validate);
 
