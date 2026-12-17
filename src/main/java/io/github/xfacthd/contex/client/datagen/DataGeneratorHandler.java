@@ -44,7 +44,7 @@ public final class DataGeneratorHandler {
     private static void onGatherData(final GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
         DataGenerator.PackGenerator packGen = generator.getPackGenerator(true, "builtin_glass_ct", ConnectedTextures.BUILTIN_RP_ID.getPath());
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.registries();
 
         packGen.addProvider(output -> new PackMetadataGenerator(output).add(
                 PackMetadataSection.CLIENT_TYPE,
@@ -59,7 +59,7 @@ public final class DataGeneratorHandler {
 
     private static final class BuiltinCtBlockModelProvider extends ModelProvider {
         public BuiltinCtBlockModelProvider(PackOutput output) {
-            super(output, Constants.MOD_ID);
+            super(output);
         }
 
         @Override
@@ -89,7 +89,7 @@ public final class DataGeneratorHandler {
 
     private static final class BuiltinCtSpriteSourceProvider extends SpriteSourceProvider {
         public BuiltinCtSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-            super(output, lookupProvider, Constants.MOD_ID);
+            super(output, lookupProvider);
         }
 
         @Override

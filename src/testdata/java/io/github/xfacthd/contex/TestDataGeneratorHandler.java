@@ -37,7 +37,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.metadata.PackMetadataGenerator;
 import net.minecraft.network.chat.Component;
@@ -56,6 +55,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.data.SpriteSourceProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.PackGatherer;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 import java.util.concurrent.CompletableFuture;
@@ -83,19 +83,17 @@ public final class TestDataGeneratorHandler {
     }
 
     private static void onGatherData(final GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput(TEST_PACK_ID);
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
+        PackGatherer.WithRegistries gatherer = event.subpack(TEST_PACK_ID);
 
-        generator.addProvider(true, new PackMetadataGenerator(output).add(
+        gatherer.addProvider(output -> new PackMetadataGenerator(output).add(
                 PackMetadataSection.CLIENT_TYPE,
                 new PackMetadataSection(
                         ConnectedTextures.BUILTIN_RP_DESC,
                         SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).minorRange()
                 )
         ));
-        generator.addProvider(true, new TestBlockModelProvider(output));
-        generator.addProvider(true, new TestSpriteSourceProvider(output, lookupProvider));
+        gatherer.addProvider(TestBlockModelProvider::new);
+        gatherer.addProvider(TestSpriteSourceProvider::new);
     }
 
     private static final class TestBlockModelProvider extends ModelProvider {
@@ -117,7 +115,7 @@ public final class TestDataGeneratorHandler {
         private final Identifier TEX_STONE = mcLocation("block/stone");
 
         public TestBlockModelProvider(PackOutput output) {
-            super(output, Constants.MOD_ID);
+            super(output);
         }
 
         @Override
@@ -202,7 +200,7 @@ public final class TestDataGeneratorHandler {
 
     private static final class TestSpriteSourceProvider extends SpriteSourceProvider {
         public TestSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-            super(output, lookupProvider, Constants.MOD_ID);
+            super(output, lookupProvider);
         }
 
         @Override
